@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Daka">
 <meta name="description" content="挑战杯第十五至十九届（2017–2025）获奖项目检索与趋势参考，数据与官方公布数逐届对账。公益项目，Designed by Daka。">
+<!-- 分享卡片：微信 / QQ / 飞书转发时抓这几项 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="挑战杯选题参考台">
+<meta property="og:title" content="挑战杯选题参考台 · 五届 6,987 条获奖项目">
+<meta property="og:description" content="第十五至十九届（2017–2025）全部获奖项目，可按届次、奖项、学校类型、调研规模筛选。与官方公布数逐届对账，单文件断网可用。">
+<meta property="og:image" content="https://daka-agent.github.io/tzb-topic-reference/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://daka-agent.github.io/tzb-topic-reference/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f5f4e">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>挑战杯选题参考台 · 五届获奖项目（2017–2025）</title>
 <style>
   :root{
@@ -127,6 +139,18 @@
   .tbl th,.tbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line2)}
   .tbl th{font-weight:600;color:var(--muted);font-size:12px;white-space:nowrap}
   .tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  /* 手机端卡片版：桌面隐藏，窄屏替换表格 */
+  .vcards{display:none}
+  .vcard{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:0 0 10px;background:var(--card)}
+  .vhead{display:flex;align-items:center;gap:9px;font-size:14.5px}
+  .vhead b{font-variant-numeric:tabular-nums}
+  .ved{color:var(--muted);font-size:12.5px}
+  .vhead .grade{margin-left:auto}
+  .vline{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+  .vline b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .vline b.ok{color:var(--accent)}
+  .vline b.bad{color:#a4553a}
   .ok{color:var(--accent);font-weight:600}
   .bad{color:#a4553a;font-weight:600}
   .steps{counter-reset:s;margin:8px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--ink2)}
@@ -167,6 +191,14 @@
     .wrap{padding:0 14px}
     .controls{padding:12px 0 10px}
     .card{padding:14px 14px}
+    /* 触控目标：手指点得中比好看重要 */
+    .tabs button{min-height:38px}
+    .chip{min-height:32px;padding:7px 12px}
+    .clear{min-height:32px;display:inline-flex;align-items:center}
+    #more{min-height:46px}
+    /* 届次核验：手机端换卡片，表格不被裁、也不用横向拖动 */
+    .tblwrap{display:none}
+    .vcards{display:block}
   }
 </style>
 </head>
@@ -344,7 +376,7 @@
   var DATA = JSON.parse(document.getElementById('DATA').textContent);
   var EDS = ['15','16','17','18','19'];
   var PAGE = 50;
-  var VERSION = '2026-12-06 · v1.2';
+  var VERSION = '2026-12-06 · v1.3';
 
   // 官方公布口径（来自组委会公告，逐届核对用）
   var OFFICIAL = {
@@ -709,7 +741,8 @@
   /* ---------- 关于数据 ---------- */
   function drawAbout(){
     var rows = [];
-    rows.push('<table class="tbl"><thead><tr><th>届次</th><th class="num">官方总数</th><th class="num">本文条数</th><th class="num">差值</th><th class="num">特/一/二/三等（官方→本文）</th><th>等级</th></tr></thead><tbody>');
+    var cards = [];
+    rows.push('<div class="tblwrap"><table class="tbl"><thead><tr><th>届次</th><th class="num">官方总数</th><th class="num">本文条数</th><th class="num">差值</th><th class="num">特/一/二/三等（官方→本文）</th><th>等级</th></tr></thead><tbody>');
     EDS.forEach(function(e){
       var o = OFFICIAL[e];
       var sub = DATA.filter(function(d){ return d.e === e; });
@@ -727,8 +760,16 @@
         '<td class="num" style="font-size:12px">' + o.te + '/' + o.yi + '/' + o.er + '/' + o.san +
         ' → ' + c.te + '/' + c.yi + '/' + c.er + '/' + c.san + '</td>' +
         '<td><span class="grade ' + (o.grade === 'A' ? 'g-a' : o.grade === 'A-' ? 'g-a' : 'g-b') + '">' + o.grade + '</span></td></tr>');
+      // 手机端用卡片，不用横向滚动的表格：5 行数据不该让人左右拖
+      cards.push('<div class="vcard"><div class="vhead"><b>' + o.y + '</b>' +
+        '<span class="ved">第' + e + '届</span>' +
+        '<span class="grade ' + (o.grade === 'A' ? 'g-a' : o.grade === 'A-' ? 'g-a' : 'g-b') + '">' + o.grade + '</span></div>' +
+        '<div class="vline"><span>官方 <b>' + o.total + '</b></span><span>本文 <b>' + sub.length + '</b></span>' +
+        '<span>差值 <b class="' + (diff === 0 ? 'ok' : 'bad') + '">' + (diff > 0 ? '+' : '') + diff + '</b></span></div>' +
+        '<div class="vline vaw"><span>特/一/二/三 官方 <b>' + o.te + '/' + o.yi + '/' + o.er + '/' + o.san + '</b></span>' +
+        '<span>本文 <b>' + c.te + '/' + c.yi + '/' + c.er + '/' + c.san + '</b></span></div></div>');
     });
-    rows.push('</tbody></table>');
+    rows.push('</tbody></table></div><div class="vcards">' + cards.join('') + '</div>');
     document.getElementById('a-table').innerHTML = rows.join('');
     document.getElementById('a-total').textContent = DATA.length.toLocaleString();
 
